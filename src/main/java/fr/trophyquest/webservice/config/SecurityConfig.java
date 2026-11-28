@@ -42,6 +42,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/auth/me")
                         .hasAuthority("SCOPE_aws.cognito.signin.user.admin")
                         .requestMatchers("/api/auth/**").authenticated()
+                        .requestMatchers("/api/player/imports", "/api/player/imports/**").authenticated()
                         .anyRequest().permitAll()
                 )
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));

@@ -60,6 +60,22 @@ cd trophyquest-web-service
 ./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
+### Import players from the local frontend
+
+Run `npm install` in `trophyquest-psn` and make sure `node` is on the backend
+process's PATH. Set `NPSSO` in the backend environment or in
+`trophyquest-psn/.env`, then launch the backend with:
+
+```bash
+PSN_FETCHER_DIR="$(cd ../trophyquest-psn && pwd)" \
+  bash gradlew bootRun --args='--spring.profiles.active=local'
+```
+
+The backend starts the local PSN fetcher for each new import and passes it
+the backend's PostgreSQL connection settings. If `PSN_FETCHER_DIR` is unset
+or does not point to the runner, new imports are unavailable. AWS dispatch
+requires the `prod` profile and is disabled whenever `local` is active.
+
 ## 🔌 API Endpoints
 
 The API is accessible under `/api`. Key controllers include:
