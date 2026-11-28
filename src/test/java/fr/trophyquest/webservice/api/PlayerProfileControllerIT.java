@@ -143,6 +143,28 @@ class PlayerProfileControllerIT extends IntegrationTestBase {
                 .andExpect(jsonPath("$.content[1].title").value("Finished Peru"));
     }
 
+    @Test
+    void should_prioritize_platinum_trophies_when_earned_at_the_same_time() throws Exception {
+        new JdbcTemplate(dataSource).update("""
+                UPDATE psn.earned_trophy
+                SET earned_at = '2025-11-15T16:00:00Z'
+                WHERE player_id = ?::uuid AND trophy_id IN (
+                    'c0000002-0000-0000-0000-000000000000',
+                    'c0000007-0000-0000-0000-000000000000'
+                )
+                """, PLAYER_ID);
+
+        mockMvc.perform(get(BASE_PATH + PLAYER_ID + "/trophies").param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(5))
+                .andExpect(jsonPath("$.content[0].title").value("Finished India"))
+                .andExpect(jsonPath("$.content[1].title").value("Tomb Raider II Platinum"));
+        mockMvc.perform(get(BASE_PATH + PLAYER_ID + "/trophies").param("page", "1").param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].trophyId").value("c0000002-0000-0000-0000-000000000000"))
+                .andExpect(jsonPath("$.content[1].title").value("Finished Venice"));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"/suites", "/trophies"})
     void should_return_empty_pages(String suffix) throws Exception {
