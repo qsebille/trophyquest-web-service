@@ -35,7 +35,15 @@ public interface EarnedTrophyRepository extends JpaRepository<EarnedTrophy, UUID
     List<RecentPlayerProjection> searchTopRecent(@Param("since") Instant since, int size);
 
     @EntityGraph(attributePaths = {"trophy", "trophy.suite"})
-    Page<EarnedTrophy> findByPlayerId(UUID playerId, Pageable pageable);
+    @Query("""
+            SELECT et
+            FROM EarnedTrophy et
+            WHERE et.id.playerId = :playerId
+            ORDER BY et.earnedAt DESC,
+                     CASE WHEN et.trophy.color = 'platinum' THEN 0 ELSE 1 END,
+                     et.id.trophyId
+            """)
+    Page<EarnedTrophy> findByPlayerId(@Param("playerId") UUID playerId, Pageable pageable);
 
     @EntityGraph(attributePaths = {"trophy"})
     List<EarnedTrophy> findAllByTrophySuiteIdAndPlayerId(UUID suiteId, UUID playerId);
