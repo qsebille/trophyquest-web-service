@@ -44,3 +44,5 @@ databaseChangeLog:
   - include: { file: changesets/009-psn-reconciliation/01-add-player-sync-state.sql, relativeToChangelogFile: true }
 
   - include: { file: changesets/010-player-import/01-create-player-import.sql, relativeToChangelogFile: true }
+
+  - include: { file: changesets/011-game-player-count/01-replace-game-view.sql, relativeToChangelogFile: true }
